@@ -2,7 +2,7 @@
 :root{
 --gap:clamp(10px,.9vw,16px);      /* antarkotak dan tepi layar */
 --pad:clamp(20px,2.4vw,44px);     /* isi kotak */
---sec:clamp(44px,4.6vw,84px);     /* antarbagian */
+--sec:clamp(38px,3.4vw,66px);     /* antarbagian */
 --round:clamp(22px,1.9vw,32px);
 --bar:68px;
 --font:"Plus Jakarta Sans",sans-serif;
@@ -20,7 +20,7 @@ h4{margin:0;font-size:1.12em;font-weight:700;line-height:1.3;letter-spacing:-.01
 strong{font-weight:700}
 .nb{white-space:nowrap}
 
-.bar{height:var(--bar);padding:0 var(--gap) 0 calc(var(--gap) + var(--pad));background:#ffffffd1;-webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%)}
+.bar{--side:max(var(--gap),calc((100vw - 1920px)/2 + var(--gap)));height:var(--bar);padding:0 var(--side) 0 calc(var(--side) + var(--pad));background:#ffffffd1;-webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%)}
 .bar .btn.main{background:#3a2275;border-color:#3a2275;color:#fff}
 .bar .btn.main:hover{background:#22143f}
 .btn.main{background:var(--gold);border-color:var(--gold);color:#22143f}
@@ -41,7 +41,7 @@ main{max-width:1920px;margin:auto;padding:var(--bar) var(--gap) 0}
 .plate img{width:100%;height:100%;object-fit:contain}
 
 /* Pembuka: tingginya mengikuti layar, foto selalu utuh 3:4, dan huruf mengikuti ukuran kotaknya. */
-.top{--strip:clamp(84px,6.4vw,116px);--h:clamp(400px,min(100svh - var(--bar) - var(--strip) - 3*var(--gap),38vw),800px);grid-template:"name photo" var(--h) "logos logos" var(--strip)/minmax(0,1fr) calc(var(--h)*.75)}
+.top{--strip:clamp(84px,6.4vw,116px);--h:clamp(25rem,min(100svh - var(--bar) - var(--strip) - 3*var(--gap),38vw),50rem);grid-template:"name photo" var(--h) "logos logos" var(--strip)/minmax(0,1fr) calc(var(--h)*.75)}
 .name{grid-area:name;container-type:size;position:relative;isolation:isolate;overflow:hidden;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;background:#25165a}
 .name::before,.contact::before{content:"";position:absolute;z-index:-1;inset:-18%;background:radial-gradient(48% 62% at 88% 92%,#c9564a,transparent),radial-gradient(62% 72% at 58% 102%,#98306b,transparent),radial-gradient(52% 66% at 88% 8%,#52319c,transparent);animation:senja 18s ease-in-out infinite alternate}
 @keyframes senja{to{transform:translate(-5%,-4%) scale(1.12)}}
@@ -50,22 +50,26 @@ h1{margin-left:-.04em;font-size:min(12cqw,27cqh);line-height:1.04;letter-spacing
 .name .cta{justify-content:flex-start}
 .photo{grid-area:photo;padding:0;overflow:hidden;aspect-ratio:3/4}
 .photo img{width:100%;height:100%;object-fit:cover}
-.logos{grid-area:logos;display:flex;align-items:center;gap:clamp(20px,4vw,80px);padding-block:0}
+/* Pita logo: lima kotak putih sama lebar mengisi seluruh pita. */
+.logos{grid-area:logos;display:flex;align-items:center;gap:var(--pad);padding-block:var(--gap);padding-right:var(--gap)}
 .logos p{flex:none;max-width:10em;font-size:1rem;font-weight:600;line-height:1.35}
-.logos ul{flex:1;display:flex;align-items:center;justify-content:space-between}
-.logos li{margin:0;display:flex;align-items:center;gap:14px;font-size:1rem;font-weight:600;line-height:1.35}
-.logos li span{max-width:8.5em}
-.logos img{flex:none;width:auto;height:calc(var(--strip)*.58)}
-.logos .l-midea{height:calc(var(--strip)*.38)}
-.logos .l-map{height:calc(var(--strip)*.5)}
-.logos .l-kmnc{height:calc(var(--strip)*.68)}
+.logos ul{flex:1;align-self:stretch;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:var(--gap)}
+.logos li{margin:0;display:flex;align-items:center;justify-content:center;gap:12px;padding:6px 10px;border-radius:calc(var(--round) - 10px);background:#fff;font-size:1rem;font-weight:600;line-height:1.25}
+.logos img{flex:none;width:auto;height:calc(var(--strip)*.52)}
+.logos .l-midea{height:calc(var(--strip)*.44)}
+.logos .l-map{height:calc(var(--strip)*.54)}
+.logos .l-kmnc{height:calc(var(--strip)*.64)}
 
-/* Pengalaman: logo di atas; jabatan, perusahaan, tanggal, lalu uraian di bawah. */
-.job{display:flex;flex-direction:column;justify-content:space-between;gap:var(--pad)}
-.now{grid-column:span 4}
-.shot{grid-column:span 8;display:grid;grid-template:auto 1fr/minmax(0,1fr) minmax(0,1fr);gap:var(--pad)}
-.shot .txt{align-self:end}
+/* Pengalaman: papan logo mengisi semua ruang yang tidak dipakai teks, jadi tidak ada bidang kosong. */
+.job{display:grid;gap:clamp(18px,1.8vw,32px)}
+.job .plate{position:relative;width:100%;height:100%;min-height:92px;border-radius:calc(var(--round) - 10px)}
+.job .plate img{position:absolute;inset:0;margin:auto;width:min(74%,300px);height:min(76%,150px)}
+.now{grid-column:span 4;grid-template-rows:minmax(0,1fr) auto}
+.shot{grid-column:span 8;grid-template:minmax(0,1fr) auto/minmax(0,1fr) minmax(0,1.12fr);column-gap:var(--pad)}
 .shot figure{grid-area:1/2/3/3}
+.g3,.g1~.c5{grid-template-columns:minmax(0,1fr) minmax(0,2.2fr);align-items:center}
+.g1~.c5{grid-template-columns:minmax(0,1fr) minmax(0,1.6fr)}
+.g3 .plate,.g1~.c5 .plate{height:auto;min-height:0;aspect-ratio:4/3}
 .meta{display:flex;flex-wrap:wrap;column-gap:1em;margin-top:.35em;color:var(--accent);font-size:max(1rem,.92em);font-weight:700}
 .when{font-weight:400}
 .lit .meta{color:#ffdc93}
@@ -114,7 +118,8 @@ figcaption{text-wrap:balance;margin-top:10px;font-size:1rem;line-height:1.4}
 .list{--gapin:clamp(16px,1.35vw,24px)}
 .list .meta{margin-top:.15em}
 .list li>p:not(.meta){margin-top:.35em}
-.edu ul,.certs ul{justify-content:flex-start}
+.certs ul{justify-content:flex-start}
+.edu strong{margin-right:.12em;font-size:1.75em;letter-spacing:-.03em;line-height:1.2;color:var(--tile-ink)}
 .certs{--gapin:clamp(10px,.85vw,15px)}
 .certs li>p:not(.meta){margin-top:0;font-size:max(1rem,.92em)}
 .edu .head{display:flex;justify-content:space-between;align-items:center;height:1.15em;font-size:clamp(1.5rem,2vw,2.3rem)}
@@ -127,25 +132,35 @@ figcaption{text-wrap:balance;margin-top:10px;font-size:1rem;line-height:1.4}
 .contact p{text-wrap:balance;margin:.7em 0 1.4em;font-size:1.12em}
 footer{padding-block:20px}
 
+/* Laptop kecil ke bawah: Midea dan MAP masing-masing selebar halaman. */
+@media(max-width:1300px){
+.now,.shot{grid-column:span 12}
+.now{grid-template:minmax(0,1fr)/minmax(0,1fr) minmax(0,2.2fr)}
+.now .txt{align-self:center}
+}
 /* Jendela sedang: nama selebar layar, lalu daftar logo di samping foto. */
 @media(max-width:1100px){
 .top{grid-template:"name name" auto "logos photo" auto/minmax(0,7fr) minmax(0,5fr)}
 .name{container-type:inline-size;padding-block:clamp(28px,4.6vw,52px)}
 h1{font-size:12cqw}
 .name p{margin:clamp(16px,2.6cqw,26px) 0;font-size:clamp(1.0625rem,2.3cqw,1.35rem)}
-.logos{flex-direction:column;align-items:stretch;gap:12px;padding-block:var(--pad)}
-.logos p{max-width:none;font-size:1.2em}
-.logos ul{flex-direction:column;align-items:stretch}
-.logos li{flex:1;gap:20px;border-top:1px solid var(--line);font-size:1.05em}
-.logos li span{max-width:none}
-.logos li img[class]{width:100px;height:46px;object-fit:contain}
-.now,.shot{grid-column:span 12}
-.now{display:block}
-.now .plate{float:right;margin-left:20px}
-.org,.edu,.certs{grid-column:span 6}
+.logos{flex-direction:column;align-items:stretch;gap:14px;padding:var(--pad) var(--gap) var(--gap)}
+.logos p{max-width:none;font-size:1.2em;text-align:center}
+.logos ul{grid-template-columns:1fr 1fr;grid-auto-rows:1fr}
+.logos li{flex-direction:column;gap:6px;text-align:center}
+.logos li:last-child{grid-column:1/-1;flex-direction:row;gap:14px}
+.logos li img[class]{max-width:86%;height:clamp(40px,6.4vw,68px);object-fit:contain}
+.g3,.g1~.c5{grid-template:minmax(0,1fr) auto/minmax(0,1fr)}
+.g3 .plate,.g1~.c5 .plate{height:100%;min-height:112px;aspect-ratio:auto}
+.edu .plate{width:56px;height:56px}
+.org{grid-column:span 12;grid-row:auto}
+.org ul{flex-direction:row;gap:var(--pad)}
+.org li{flex:1}
+.org li+li{border:0;margin:0;padding:0}
+.edu,.certs{grid-column:span 6}
 .say{grid-column:span 12}
 }
-@media(min-width:1101px),(max-width:760px){
+@media(min-width:761px){
 /* Tiga logo pertama sudah memuat namanya; tulisannya cukup untuk pembaca layar. */
 .logos li:nth-child(-n+3) span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 }
@@ -167,18 +182,21 @@ h1{font-size:12cqw}
 }
 @media(max-width:760px){
 :root{--bar:64px}
-.c5,.c7,.org,.edu,.certs{grid-column:span 12}
+.c5,.c7,.edu,.certs{grid-column:span 12}
+.org ul{flex-direction:column;gap:0}
+.org li+li{border-top:1px solid var(--line);padding-top:var(--gapin);margin-top:var(--gapin)}
 .top{display:flex;flex-direction:column}
 .name{padding:26px 16px 24px}
-.logos{gap:14px;padding:18px 16px}
-.logos p{text-align:center;font-size:1rem}
-.logos ul{flex-direction:row;align-items:center;gap:14px}
-.logos li{flex:1;justify-content:center;border:0}
+.logos{gap:12px;padding:16px 10px 10px}
+.logos p{font-size:1rem}
+.logos ul{grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.logos li{padding:6px;border-radius:14px}
+.logos li:last-child{grid-column:auto}
 .logos li:nth-child(n) span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-.logos li img[class]{width:100%;height:42px}
-.edu .plate{width:56px;height:56px}
+.logos li img[class]{width:100%;max-width:none;height:46px}
 .job,.shot{display:block}
-.job .plate{float:right;width:84px;height:56px;margin-left:14px;padding:7px}
+.job.tile .plate{float:right;aspect-ratio:auto;width:104px;height:76px;min-height:0;margin-left:14px;padding:9px;border-radius:14px}
+.job .plate img{width:80%;height:78%}
 .shot figure{margin-top:18px}
 .proof{gap:8px}
 .proof .plate{width:72px;height:46px;padding:6px;border-radius:10px}
@@ -209,7 +227,6 @@ h1 span+span{animation-delay:.08s}
 /* Kotak yang belum terlihat menunggu sedikit di bawah, lalu meluncur ke tempatnya. */
 .tile{transition:transform .8s var(--spring) var(--wait,0s),opacity .3s ease-out var(--wait,0s)}
 .tile.below{opacity:0;transform:translateY(56px) scale(.95)}
-@media print{.tile.below{opacity:1;transform:none}}
 
 /* Menu: kapsul putih bergeser ke bagian yang sedang dibaca. */
 .bar nav{position:relative;gap:0;border-radius:99px;background:#7667981f}
@@ -239,6 +256,7 @@ figure .zoom{height:auto;border-radius:calc(var(--round) - 10px)}
 /* Lembar kontak dan foto yang diperbesar. Keduanya bisa ditarik ke bawah untuk ditutup. */
 dialog{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;background:#170c3300;overscroll-behavior:contain;touch-action:none;transition:background-color .35s,backdrop-filter .35s,-webkit-backdrop-filter .35s}
 dialog::backdrop{background:none}
+html:has(dialog[open]){overflow:hidden;scrollbar-gutter:stable}
 dialog.open{background:#170c338c;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
 .panel{transform:translateY(var(--drag,0px));transition:transform .8s var(--spring),opacity .25s}
 .dragging .panel{transition:none}
@@ -261,7 +279,7 @@ dialog.open{background:#170c338c;-webkit-backdrop-filter:blur(14px);backdrop-fil
 .reader h2{margin-right:auto;padding-left:8px;font-size:1.4rem}
 .reader .btn,.reader .done{width:auto;min-height:44px;padding:0 18px;font-size:1rem}
 .paper{min-height:0;border:1px solid var(--line);overflow:auto;overscroll-behavior:contain;touch-action:pan-x pan-y pinch-zoom;border-radius:18px;background:var(--tile)}
-.paper img{width:100%;max-width:none;cursor:zoom-in}
+.paper img{width:100%;max-width:none;cursor:zoom-in;user-select:none}
 .paper.big img{width:var(--big,170%);cursor:zoom-out}
 .paper:focus-visible{outline-offset:-3px}
 
@@ -295,5 +313,31 @@ dialog.open{background:#170c338c;-webkit-backdrop-filter:blur(14px);backdrop-fil
 .bar nav a{padding:0 10px}
 .bar .btn{padding:0 14px}
 }
-@media(max-width:370px){.bar nav a{padding:0 7px}}
+@media(max-width:370px){
+.bar nav a{padding:0 7px}
+.reader h2{padding-left:4px;font-size:1.05rem;white-space:nowrap}
+.reader header{gap:6px}
+.reader .btn,.reader .done{padding:0 11px}
+}
+/* Layar sangat pendek, misalnya ponsel yang direbahkan. */
+@media(max-height:420px){
+.contact-sheet .panel{max-height:100dvh;overflow:auto;padding-block:22px 12px;touch-action:pan-y}
+.contact-sheet ul{margin:10px 0}
+.contact-sheet li a{min-height:48px}
+}
 @media(max-width:345px){#musik{display:none}}
+/* Cetak: tinta gelap di kertas putih, tanpa menu, lembar, dan latar berwarna. */
+@media print{
+*,*::before,*::after{animation:none!important;transition:none!important}
+.bar,dialog,.name .cta{display:none!important}
+main{padding-top:0}
+.tile,.tile.below{opacity:1;transform:none;break-inside:avoid}
+.tile,.contact{border:1px solid #bbb;background:#fff!important}
+.lit::after,.contact::after,.name::before,.contact::before{display:none}
+.lit,.contact,.lit *,.contact *{color:#22143f!important}
+h2,h3,h4{break-after:avoid}
+.photo{width:45mm;border:0}
+figure{width:100mm}
+.steps,.steps.waiting{display:grid;grid-auto-flow:row;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-inline:0;padding-inline:0;overflow:visible}
+.steps li:not(:last-child)::after{right:-14px}
+}

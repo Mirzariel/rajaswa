@@ -33,3 +33,8 @@ button.addEventListener('click', () => {
   button.setAttribute('aria-pressed', Boolean(timer));
   button.setAttribute('aria-label', timer ? 'Matikan musik' : 'Putar musik');
 });
+
+// Ponsel menghentikan suara saat layar terkunci; lanjutkan ketika halaman dibuka lagi.
+document.addEventListener('visibilitychange', () => {
+  if (timer && !document.hidden) audio.resume();
+});

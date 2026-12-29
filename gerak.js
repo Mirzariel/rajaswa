@@ -2,29 +2,41 @@
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const spring = getComputedStyle(document.documentElement).getPropertyValue('--spring').trim();
 
-// Menu: kapsul bergeser ke bagian yang sedang dibaca.
+// Menu: kapsul bergeser ke bagian yang sedang dibaca dan tidak pernah hilang di antara dua bagian.
 const nav = document.querySelector('.bar nav');
 const pill = nav.querySelector('.pill');
+let travelling = false; // sedang meluncur ke bagian yang diketuk
 
-function movePill() {
-  const link = nav.querySelector('[aria-current]');
-  const visible = Boolean(link?.offsetWidth);
-  pill.classList.toggle('on', visible);
-  if (!visible) return;
+function setCurrent(link) {
+  nav.querySelector('[aria-current]')?.removeAttribute('aria-current');
+  link?.setAttribute('aria-current', 'true');
+  pill.classList.toggle('on', Boolean(link));
+  if (!link) return;
   pill.style.setProperty('--at', `${link.offsetLeft + 3}px`);
   pill.style.setProperty('--w', `${link.offsetWidth - 6}px`);
 }
 
-const reading = new IntersectionObserver(entries => {
-  for (const { target, isIntersecting } of entries) {
-    const link = nav.querySelector(`a[href="#${target.id}"]`);
-    if (isIntersecting) link.setAttribute('aria-current', 'true');
-    else link.removeAttribute('aria-current');
-  }
-  movePill();
-}, { rootMargin: '-45% 0px -54% 0px' });
-document.querySelectorAll('#pengalaman, #keahlian, #kontak').forEach(section => reading.observe(section));
-addEventListener('resize', movePill);
+function markReading() {
+  if (travelling) return;
+  const links = [...nav.querySelectorAll('a')].filter(link => link.offsetWidth);
+  const atEnd = scrollY + innerHeight >= document.documentElement.scrollHeight - 4;
+  const passed = links.filter(link => document.querySelector(link.hash).getBoundingClientRect().top < innerHeight * 0.45);
+  setCurrent(atEnd ? links.at(-1) : passed.at(-1));
+}
+
+nav.addEventListener('click', event => {
+  const link = event.target.closest('a');
+  if (!link) return;
+  setCurrent(link);
+  travelling = true;
+});
+const arrive = () => { travelling = false; markReading(); };
+addEventListener('scrollend', arrive);
+addEventListener('wheel', arrive, { passive: true });
+addEventListener('touchstart', arrive, { passive: true });
+addEventListener('scroll', markReading, { passive: true });
+addEventListener('resize', markReading);
+document.fonts.ready.then(markReading);
 
 // Cahaya lembut di kotak gelap mengikuti kursor.
 document.querySelectorAll('.lit, .contact').forEach(tile => {
@@ -65,15 +77,19 @@ if (!calm) {
 // Dialog: buka dan tutup dengan pegas, tutup lewat tombol, Esc, ketukan di luar, atau tarikan ke bawah.
 function setUpDialog(dialog, close) {
   const panel = dialog.querySelector('.panel');
-  let from = null, moved = 0;
+  let from = null, moved = 0, pressedOutside = false;
 
   dialog.querySelector('.done').addEventListener('click', close);
   dialog.addEventListener('cancel', event => { event.preventDefault(); close(); });
-  dialog.addEventListener('click', event => { if (event.target === dialog) close(); });
+  // Hanya ketukan yang dimulai dan berakhir di luar panel yang menutup; ketukan kedua dari klik ganda diabaikan.
+  dialog.addEventListener('pointerdown', event => { pressedOutside = event.target === dialog; });
+  dialog.addEventListener('click', event => {
+    if (event.target === dialog && pressedOutside && event.detail < 2) close();
+  });
 
   panel.addEventListener('dragstart', event => event.preventDefault());
   panel.addEventListener('pointerdown', event => {
-    if (event.target.closest('.paper')) return; // isi CV digeser untuk dibaca, bukan untuk ditutup
+    if (event.button !== 0 || event.target.closest('.paper')) return; // isi CV digeser untuk dibaca, bukan untuk ditutup
     from = event.clientY;
     moved = 0;
   });
@@ -94,7 +110,7 @@ function setUpDialog(dialog, close) {
   addEventListener('pointerup', release);
   addEventListener('pointercancel', release);
   // Tarikan yang berakhir di atas tautan bukan ketukan.
-  panel.addEventListener('click', event => { if (moved >= 6) event.preventDefault(); }, true);
+  panel.addEventListener('click', event => { if (moved >= 6 && event.detail > 0) event.preventDefault(); }, true);
 }
 
 function show(dialog) {
@@ -127,12 +143,31 @@ document.querySelectorAll('[data-cv]').forEach(link => link.addEventListener('cl
   paper.classList.remove('big');
   show(reader);
 }));
-paper.addEventListener('click', event => {
-  const page = paper.querySelector('img').getBoundingClientRect();
-  const x = (event.clientX - page.left) / page.width, y = (event.clientY - page.top) / page.height;
+function zoomPaper(clientX, clientY) {
+  const image = paper.querySelector('img');
+  const page = image.getBoundingClientRect();
+  const x = (clientX - page.left) / page.width, y = (clientY - page.top) / page.height;
   paper.classList.toggle('big');
-  const zoomed = paper.querySelector('img').getBoundingClientRect(), view = paper.getBoundingClientRect();
+  const zoomed = image.getBoundingClientRect(), view = paper.getBoundingClientRect();
   paper.scrollTo({ left: x * zoomed.width - view.width / 2, top: y * zoomed.height - view.height / 2, behavior: 'instant' });
+}
+
+let paperDrag = 0; // jarak tarikan mouse; tarikan menggeser kertas, hanya ketukan yang memperbesar
+paper.addEventListener('pointerdown', () => { paperDrag = 0; });
+paper.addEventListener('pointermove', event => {
+  if (event.pointerType !== 'mouse' || event.buttons !== 1) return;
+  paperDrag += Math.hypot(event.movementX, event.movementY);
+  paper.scrollLeft -= event.movementX;
+  paper.scrollTop -= event.movementY;
+});
+paper.addEventListener('click', event => {
+  if (paperDrag < 6) zoomPaper(event.clientX, event.clientY);
+});
+paper.addEventListener('keydown', event => {
+  if (event.key !== 'Enter' && event.key !== ' ') return;
+  event.preventDefault();
+  const view = paper.getBoundingClientRect();
+  zoomPaper(view.left + view.width / 2, view.top + view.height / 2);
 });
 
 // Foto: membesar dari tempatnya dan kembali ke sana.
